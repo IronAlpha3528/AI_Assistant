@@ -1,0 +1,98 @@
+# ──────────────────────────────────────────────────────────────────────────────
+# Global & Editor
+# ──────────────────────────────────────────────────────────────────────────────
+.vscode/
+.idea/
+*.swp
+*.swo
+.DS_Store
+Thumbs.db
+
+# ──────────────────────────────────────────────────────────────────────────────
+# Environments & Secrets
+# ──────────────────────────────────────────────────────────────────────────────
+.env
+.env.*
+!.env.example
+*.log
+
+# ──────────────────────────────────────────────────────────────────────────────
+# Backend (Python / FastAPI / Data)
+# ──────────────────────────────────────────────────────────────────────────────
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+env/
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+share/python-wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+MANIFEST
+
+# Virtual environments
+venv/
+.venv/
+env/
+.env_python/
+ENV/
+env.bak/
+venv.bak/
+
+# Project Specific Data
+chroma_data/
+backend/chroma_data/
+uploads/
+backend/uploads/
+documents/
+backend/documents/
+backend_error.log
+
+# Type checking, coverage, pytest
+.mypy_cache/
+.pyre/
+.pytest_cache/
+.coverage
+htmlcov/
+.tox/
+nosetests.xml
+coverage.xml
+
+# ──────────────────────────────────────────────────────────────────────────────
+# Frontend (Node.js / React / Vite)
+# ──────────────────────────────────────────────────────────────────────────────
+node_modules/
+frontend/node_modules/
+
+# Build output
+frontend/dist/
+frontend/dist-ssr/
+frontend/build/
+*.tsbuildinfo
+
+# Logs
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# Testing
+coverage/
+frontend/coverage/
+
+# Misc
+.eslintcache
+.stylelintcache

@@ -1,0 +1,63 @@
+import axios from 'axios';
+
+const API_BASE_URL = 'http://localhost:8000/api/v1';
+
+export const apiClient = axios.create({
+  baseURL: API_BASE_URL,
+  headers: {
+    'Content-Type': 'application/json',
+  },
+});
+
+export interface Workspace {
+  id: string;
+  name: string;
+  description: string | null;
+  created_at: string;
+}
+
+export interface Document {
+  id: string;
+  workspace_id: string;
+  filename: string;
+  status: string;
+  created_at: string;
+}
+
+export interface Citation {
+  document_id: string;
+  document_name: string;
+  excerpt: string;
+  source_type: string;
+}
+
+export const workspacesApi = {
+  list: async (): Promise<Workspace[]> => {
+    const res = await apiClient.get('/workspaces/');
+    return res.data.workspaces;
+  },
+  create: async (name: string, description?: string): Promise<Workspace> => {
+    const res = await apiClient.post('/workspaces/', { name, description });
+    return res.data;
+  },
+};
+
+export const documentsApi = {
+  list: async (workspaceId: string): Promise<Document[]> => {
+    const res = await apiClient.get(`/workspaces/${workspaceId}/documents/`);
+    return res.data.documents;
+  },
+  upload: async (workspaceId: string, file: File): Promise<Document> => {
+    const formData = new FormData();
+    formData.append('file', file);
+    const res = await apiClient.post(`/workspaces/${workspaceId}/documents/upload`, formData);
+    return res.data;
+  },
+  delete: async (workspaceId: string, documentId: string): Promise<void> => {
+    await apiClient.delete(`/workspaces/${workspaceId}/documents/${documentId}`);
+  },
+};
+
+// We will handle the chat streaming via native fetch/EventSource instead of axios
+// because axios doesn't support SSE (Server-Sent Events) streams natively in the browser well.
+export const STREAM_URL = `${API_BASE_URL}/chat`;
