@@ -4,6 +4,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 import os
 import shutil
 import uuid
+import aiofiles
 from pathlib import Path
 
 from app.core.database import get_db
@@ -30,16 +31,24 @@ async def upload_document(
     await _verify_workspace(workspace_id, db)
     
     # Save file to disk
-    original_filename = file.filename or "unknown"
+    # Sanitize filename to prevent path traversal
+    original_filename = os.path.basename(file.filename or "unknown")
     file_type = original_filename.split(".")[-1].lower() if "." in original_filename else "txt"
+    
+    # Enforce maximum file size (50MB)
+    MAX_FILE_SIZE = 50 * 1024 * 1024
+    if getattr(file, "size", 0) > MAX_FILE_SIZE:
+        raise HTTPException(status_code=status.HTTP_413_REQUEST_ENTITY_TOO_LARGE, detail="File too large (max 50MB)")
     
     # Generate unique filename to prevent collisions
     unique_filename = f"{uuid.uuid4()}_{original_filename}"
     file_path = os.path.join(settings.UPLOAD_DIR, unique_filename)
     
     try:
-        with open(file_path, "wb") as buffer:
-            shutil.copyfileobj(file.file, buffer)
+        # Use aiofiles for asynchronous file writing to avoid blocking the event loop
+        async with aiofiles.open(file_path, "wb") as buffer:
+            while content := await file.read(1024 * 1024):  # 1MB chunks
+                await buffer.write(content)
     except Exception as e:
         raise HTTPException(status_code=500, detail=f"Failed to save file: {e}")
         
@@ -53,7 +62,8 @@ async def upload_document(
         status="pending"
     )
     db.add(doc)
-    await db.flush()
+    # Commit transaction explicitly before starting the background task to avoid race conditions
+    await db.commit()
     await db.refresh(doc)
     
     # Trigger background ingestion task

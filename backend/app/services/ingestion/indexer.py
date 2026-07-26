@@ -13,7 +13,7 @@ from sqlalchemy import select
 
 from app.core.database import AsyncSessionLocal
 from app.core.chroma import get_or_create_collection
-from app.models.document import Document
+from app.models.document import Document, DocumentChunk
 from app.services.ingestion.loader import load_document
 from app.services.ingestion.chunker import chunk_document
 from app.services.ingestion.embedder import embed_chunks
@@ -71,6 +71,20 @@ async def process_document_pipeline(document_id: str, workspace_id: str, file_pa
                 documents=documents,
                 metadatas=metadatas
             )
+            
+            # Insert into Postgres DocumentChunk table for BM25 hybrid retrieval
+            db_chunks = []
+            for i in range(len(ids)):
+                db_chunks.append(
+                    DocumentChunk(
+                        id=ids[i],
+                        document_id=document_id,
+                        workspace_id=workspace_id,
+                        content=documents[i],
+                        chunk_metadata=metadatas[i]
+                    )
+                )
+            db.add_all(db_chunks)
             
             # 6. Update database record as ready
             doc.status = "ready"

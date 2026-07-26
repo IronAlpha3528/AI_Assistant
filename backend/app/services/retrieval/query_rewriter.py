@@ -5,7 +5,7 @@ Uses the LLM to rewrite and expand the user's query into 2-3 search
 variants, improving recall in both the vector store and BM25 indexes.
 """
 import logging
-import json
+from pydantic import BaseModel, Field
 from langchain_core.prompts import ChatPromptTemplate
 from app.services.llm import get_llm
 
@@ -22,32 +22,20 @@ _REWRITE_PROMPT = ChatPromptTemplate.from_messages([
 ])
 
 
+class QueryVariants(BaseModel):
+    variants: list[str] = Field(description="A list of 2-3 alternative search queries.")
+
 async def rewrite_query(query: str, n: int = 3) -> list[str]:
     """
     Rewrite the query into n alternative search variants.
     Falls back to the original query on any error.
     """
     try:
-        llm = get_llm(streaming=False)
+        llm = get_llm(streaming=False).with_structured_output(QueryVariants)
         chain = _REWRITE_PROMPT | llm
         result = await chain.ainvoke({"question": query, "n": n})
 
-        # result.content is str | list[str | dict] — extract text safely
-        content = result.content
-        if isinstance(content, list):
-            raw = " ".join(c if isinstance(c, str) else str(c) for c in content)
-        else:
-            raw = content
-        raw = raw.strip()
-
-        # Strip markdown fences if the model wraps the output
-        if raw.startswith("```"):
-            raw = raw.split("```")[1]
-            if raw.startswith("json"):
-                raw = raw[4:]
-            raw = raw.strip()
-
-        parsed = json.loads(raw)
+        parsed = result.variants
         if isinstance(parsed, list) and parsed and all(isinstance(v, str) for v in parsed):
             logger.info(f"Query rewritten into {len(parsed)} variants")
             return parsed

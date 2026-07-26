@@ -61,14 +61,16 @@ Classify the user's question into exactly one of these routes:
   - "web"    -> the question requires current events, external facts, or live data
   - "direct" -> a simple greeting, math, or general question with no need for retrieval
 
-Reply with ONLY one word: docs, web, or direct. No punctuation. No explanation.
-
 Question: {question}
 """
 
 RouteValue = Literal["docs", "web", "direct"]
 _VALID_ROUTES: set[str] = {"docs", "web", "direct"}
 
+from pydantic import BaseModel, Field
+
+class RouteDecision(BaseModel):
+    route: RouteValue = Field(description="The chosen route for the query.")
 
 async def router_node(state: AgentState) -> dict:
     """Decide the retrieval route: docs | web | direct."""
@@ -77,19 +79,11 @@ async def router_node(state: AgentState) -> dict:
 
     route: RouteValue = "docs"  # safe default
     try:
-        llm = get_llm(streaming=False)
+        llm = get_llm(streaming=False).with_structured_output(RouteDecision)
         result = await llm.ainvoke(_ROUTE_PROMPT.format(question=query))
 
-        # result.content is str | list[str | dict] — extract text safely
-        content = result.content
-        if isinstance(content, list):
-            raw = " ".join(c if isinstance(c, str) else str(c) for c in content)
-        else:
-            raw = content
-        raw = raw.strip().lower()
-
-        if raw in _VALID_ROUTES:
-            route = raw  # type: ignore[assignment]
+        route = result.route
+        
         # Downgrade web -> docs when web search is disabled
         if route == "web" and not use_web:
             route = "docs"
@@ -127,7 +121,7 @@ async def retrieve_node(state: AgentState) -> dict:
         return {"retrieved_docs": []}
 
     retriever = HybridRetriever(workspace_id)
-    docs = retriever.retrieve(variants)
+    docs = await retriever.retrieve(variants)
     logger.info(f"Hybrid retrieval returned {len(docs)} docs")
     return {"retrieved_docs": docs}
 

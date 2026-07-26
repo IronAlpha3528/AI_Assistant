@@ -12,7 +12,9 @@ Pipeline:
   5. cross-encoder   → top-5 re-ranked results returned to agent
 """
 import logging
-from rank_bm25 import BM25Okapi
+from sqlalchemy import select, func
+from app.core.database import AsyncSessionLocal
+from app.models.document import DocumentChunk
 from app.core.chroma import get_or_create_collection
 from app.services.retrieval.reranker import rerank
 
@@ -39,7 +41,7 @@ class HybridRetriever:
     # Public API
     # ------------------------------------------------------------------
 
-    def retrieve(self, queries: list[str], final_k: int = _FINAL_K) -> list[dict]:
+    async def retrieve(self, queries: list[str], final_k: int = _FINAL_K) -> list[dict]:
         """
         Run hybrid retrieval over a list of query variants and return
         final_k re-ranked documents.
@@ -56,10 +58,10 @@ class HybridRetriever:
                     seen_ids.add(doc_id)
                     candidates.append(doc)
 
-        # ── 2. BM25 pass over the same candidate pool ─────────────────
-        if candidates:
+        # ── 2. BM25 pass using PostgreSQL full-text search ────────────
+        if queries:
             primary_query = queries[0]
-            bm25_hits = self._bm25_search(primary_query, candidates, k=_BM25_K)
+            bm25_hits = await self._bm25_search(primary_query, k=_BM25_K)
             for doc in bm25_hits:
                 doc_id = doc.get("metadata", {}).get("chunk_id") or doc.get("content", "")[:64]
                 if doc_id not in seen_ids:
@@ -87,14 +89,29 @@ class HybridRetriever:
             logger.error(f"Vector search failed: {e}")
             return []
 
-    def _bm25_search(self, query: str, corpus: list[dict], k: int) -> list[dict]:
+    async def _bm25_search(self, query: str, k: int) -> list[dict]:
         try:
-            tokenized_corpus = [doc["content"].lower().split() for doc in corpus]
-            bm25 = BM25Okapi(tokenized_corpus)
-            tokenized_query = query.lower().split()
-            scores = bm25.get_scores(tokenized_query)
-            top_indices = sorted(range(len(scores)), key=lambda i: scores[i], reverse=True)[:k]
-            return [corpus[i] for i in top_indices if scores[i] > 0]
+            async with AsyncSessionLocal() as db:
+                ts_query = func.websearch_to_tsquery("english", query)
+                ts_vector = func.to_tsvector("english", DocumentChunk.content)
+                
+                stmt = (
+                    select(DocumentChunk)
+                    .where(DocumentChunk.workspace_id == self.workspace_id)
+                    .where(ts_vector.op("@@")(ts_query))
+                    .order_by(func.ts_rank(ts_vector, ts_query).desc())
+                    .limit(k)
+                )
+                result = await db.execute(stmt)
+                chunks = result.scalars().all()
+                
+                return [
+                    {
+                        "content": chunk.content,
+                        "metadata": chunk.chunk_metadata or {}
+                    }
+                    for chunk in chunks
+                ]
         except Exception as e:
-            logger.error(f"BM25 search failed: {e}")
+            logger.error(f"Postgres full-text search failed: {e}")
             return []

@@ -29,9 +29,9 @@ async def search_documents(
     # 2. Rewrite query into variants
     query_variants = await rewrite_query(req.query)
 
-    # 3. Retrieve using HybridRetriever in a thread pool to avoid blocking the event loop
+    # 3. Retrieve using HybridRetriever
     retriever = HybridRetriever(req.workspace_id)
-    raw_hits = await asyncio.to_thread(retriever.retrieve, query_variants, req.top_k)
+    raw_hits = await retriever.retrieve(query_variants, req.top_k)
 
     # 4. Format into response schema
     results = [
