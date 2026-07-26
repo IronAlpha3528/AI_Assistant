@@ -10,6 +10,7 @@ from app.api.v1.health import router as health_router
 from app.api.v1.workspaces import router as workspaces_router
 from app.api.v1.documents import router as documents_router
 from app.api.v1.chat import router as chat_router
+from app.api.v1.search import router as search_router
 
 settings = get_settings()
 
@@ -47,7 +48,6 @@ API_PREFIX = "/api/v1"
 app.include_router(health_router, prefix=API_PREFIX)
 app.include_router(workspaces_router, prefix=API_PREFIX)
 app.include_router(documents_router, prefix=API_PREFIX)
-
-# Phase 3+ routers (added as we build each phase)
 app.include_router(chat_router, prefix=API_PREFIX)
-# app.include_router(search_router, prefix=API_PREFIX)
+app.include_router(search_router, prefix=API_PREFIX)
+

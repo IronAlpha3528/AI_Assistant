@@ -1,7 +1,7 @@
 import React from 'react';
 import { NavLink } from 'react-router-dom';
 import { useChatStore } from '../../store/chatStore';
-import { MessageSquare, FileText, Plus, Bot, User, PanelLeftClose } from 'lucide-react';
+import { MessageSquare, FileText, Search, Plus, Bot, User, PanelLeftClose } from 'lucide-react';
 import './sidebar.css';
 
 export const WorkspaceSidebar: React.FC = () => {
@@ -43,7 +43,12 @@ export const WorkspaceSidebar: React.FC = () => {
             <FileText size={18} className="nav-icon" />
             <span>Documents</span>
           </NavLink>
+          <NavLink to="/search" className={({ isActive }) => `nav-item ${isActive ? 'active' : ''}`}>
+            <Search size={18} className="nav-icon" />
+            <span>Search</span>
+          </NavLink>
         </div>
+
 
         <div className="nav-section workspaces-section">
           <h3 className="section-title">History</h3>

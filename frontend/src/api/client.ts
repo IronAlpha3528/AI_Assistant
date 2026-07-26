@@ -58,6 +58,35 @@ export const documentsApi = {
   },
 };
 
+export interface SearchHit {
+  content: string;
+  metadata: {
+    source?: string;
+    page?: number;
+    document_id?: string;
+    chunk_id?: string;
+    [key: string]: any;
+  };
+}
+
+export interface SearchResponse {
+  query_variants: string[];
+  results: SearchHit[];
+  total: number;
+}
+
+export const searchApi = {
+  search: async (workspaceId: string, query: string, topK: number = 5): Promise<SearchResponse> => {
+    const res = await apiClient.post('/search/', {
+      workspace_id: workspaceId,
+      query,
+      top_k: topK,
+    });
+    return res.data;
+  },
+};
+
 // We will handle the chat streaming via native fetch/EventSource instead of axios
 // because axios doesn't support SSE (Server-Sent Events) streams natively in the browser well.
 export const STREAM_URL = `${API_BASE_URL}/chat`;
+

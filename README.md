@@ -95,6 +95,73 @@ timeline
 
 ---
 
+## 📋 Implementation Status & Remaining Tasks
+
+Below is the breakdown of what has been implemented so far and what is **left to be implemented** in the project:
+
+### ✅ Implemented Features
+- [x] **Workspace Management**: Full CRUD API endpoints (`/workspaces`) and frontend workspace switcher sidebar.
+- [x] **Core Document Ingestion**: Text extraction and chunking for PDF, DOCX, TXT, CSV, MD files, and Web URLs.
+- [x] **Spreadsheet & Presentation Ingestion**: Parser support for `.pptx`, `.ppt`, `.xlsx`, and `.xls` formats using pandas and python-pptx.
+- [x] **Vector Database & Embeddings**: Sentence-transformers embedding generation and persistent ChromaDB indexing/deletion.
+- [x] **RAG Chat Engine & LangGraph Agent**: State graph orchestration, conversational memory persistence, and web search integration via Tavily.
+- [x] **Hybrid Retrieval & Query Rewriting**: Combining vector similarity with BM25 keyword matching, LLM-based query expansion, and **Cross-Encoder Re-Ranking**.
+- [x] **Standalone Search Engine**: Dedicated `/api/v1/search` endpoint and React UI with query expansion visualization.
+- [x] **Frontend User Interface**: React + Vite UI components including Chat Window, Document Manager, Search Window, and Workspace Sidebar.
+- [x] **Database Setup**: PostgreSQL database schema with Async SQLAlchemy and Alembic migration framework.
+
+---
+
+### ⏳ Remaining To Be Implemented
+
+#### 🔐 1. User Authentication & Role-Based Access Control (RBAC)
+- [ ] User Registration & Login endpoints (`/auth/login`, `/auth/register` with JWT tokens).
+- [ ] User database model, password hashing (bcrypt), and session management.
+- [ ] Role-Based Access Control (RBAC: Admin vs. Standard User permissions).
+- [ ] Frontend Authentication UI (Login/Register modals, protected routes, and auth state management).
+
+#### 🎙️ 2. Multimodal AI Processing
+- [ ] **Audio Processing**: Speech-to-text transcription (Whisper / Gemini Audio) for meeting audio files.
+- [ ] **Video Processing**: Transcript generation, timestamp extraction, and video content summarization.
+- [ ] **Image OCR & Vision AI**: Diagram/chart analysis, OCR text extraction, and screenshot interpretation.
+
+#### 📊 3. Document Intelligence & Auto-Summarization
+- [ ] Automated generation of Executive Summaries, Key Topics, and Keywords upon upload.
+- [ ] Named Entity Recognition (NER) & Important Dates / Timeline extraction.
+- [ ] Action Items extraction and Frequently Asked Questions (FAQ) auto-generation per document.
+- [ ] Dedicated Document Intelligence UI view tab in the frontend.
+
+#### 🤖 4. Advanced Agent Tools & Execution Sandbox
+- [ ] **Python Execution Tool**: Secure local Python execution sandbox for dynamic calculations and chart rendering.
+- [ ] **SQL Querying Tool**: Text-to-SQL query generation against relational database tables.
+- [ ] **Calculator & Math Tool**: Mathematical tool for multi-step numeric reasoning.
+- [ ] **Multi-Step Automated Planner**: Extended agentic planning engine for multi-agent workflows.
+
+#### 🔍 5. Search & Retrieval Enhancements
+- [ ] Context Compression & token window optimization.
+
+#### 📈 6. Analytics & Administrative Dashboard
+- [ ] **Analytics Dashboard API & UI**: Storage metrics, document/chunk statistics, chat usage metrics, AI token tracking, and popular documents.
+- [ ] **Admin Control Panel**: User management interface, API key management UI, LLM model selector, rate limits, and monitoring dashboard.
+
+#### 📄 7. Report Generation & Workflow Automation
+- [ ] Research Report & Meeting Summary generator engine (exportable to PDF / Markdown).
+- [ ] Workflow Automation: Scheduled document summaries, recurring AI tasks, and email/webhook notifications.
+
+#### 🌐 8. Knowledge Graph & Stretch Goals
+- [ ] **GraphRAG**: Knowledge graph visualization of entity & topic relationships across documents.
+- [ ] **Voice Conversations**: Real-time voice-to-voice interactive streaming chat interface.
+- [ ] **Enterprise Connectors**: Integrations with GitHub, Google Drive, Slack, and Notion.
+- [ ] **Collaborative Workspaces**: Real-time multi-user collaboration on reports and document sets.
+
+#### 🛠️ 9. Testing, DevOps & Deployment
+- [ ] Backend unit & integration test suite (Pytest).
+- [ ] Frontend unit & component/E2E test suite (Vitest / Playwright).
+- [ ] Full Docker containerization for Backend API and Frontend App in `docker-compose.yml`.
+- [ ] CI/CD pipeline automation (GitHub Actions).
+
+---
+
 ## 🔮 Future Scope & Stretch Goals
 
 The AI Assistant is built with an extensible architecture, with several advanced capabilities mapped for future development:
