@@ -9,6 +9,26 @@ export const apiClient = axios.create({
   },
 });
 
+apiClient.interceptors.request.use((config) => {
+  const token = localStorage.getItem('access_token');
+  if (token && config.headers) {
+    config.headers.Authorization = `Bearer ${token}`;
+  }
+  return config;
+});
+
+apiClient.interceptors.response.use(
+  (response) => response,
+  (error) => {
+    if (error.response?.status === 401) {
+      localStorage.removeItem('access_token');
+      // We could dispatch an event here to trigger logout in UI if needed
+      window.dispatchEvent(new Event('unauthorized'));
+    }
+    return Promise.reject(error);
+  }
+);
+
 export interface Workspace {
   id: string;
   name: string;
@@ -30,6 +50,26 @@ export interface Citation {
   excerpt: string;
   source_type: string;
 }
+
+export const authApi = {
+  login: async (username: string, password: string) => {
+    const formData = new URLSearchParams();
+    formData.append('username', username);
+    formData.append('password', password);
+    const res = await apiClient.post('/auth/login', formData, {
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+    });
+    return res.data;
+  },
+  register: async (username: string, email: string, password: string) => {
+    const res = await apiClient.post('/auth/register', { username, email, password });
+    return res.data;
+  },
+  me: async () => {
+    const res = await apiClient.get('/auth/me');
+    return res.data;
+  },
+};
 
 export const workspacesApi = {
   list: async (): Promise<Workspace[]> => {

@@ -19,6 +19,7 @@ from app.core.database import Base         # noqa: E402
 import app.models.workspace    # noqa: F401, E402
 import app.models.document     # noqa: F401, E402
 import app.models.conversation  # noqa: F401, E402
+import app.models.user          # noqa: F401, E402
 
 # ── Alembic config ────────────────────────────────────────────────────────────
 config = context.config

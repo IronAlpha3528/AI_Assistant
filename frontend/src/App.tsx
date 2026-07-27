@@ -5,13 +5,29 @@ import { ChatWindow } from './components/chat/ChatWindow';
 import { DocumentManager } from './components/documents/DocumentManager';
 import { SearchWindow } from './components/search/SearchWindow';
 
+import { ProtectedRoute } from './components/auth/ProtectedRoute';
+import { Login } from './components/auth/Login';
+import { Register } from './components/auth/Register';
+import { useEffect } from 'react';
+import { useAuthStore } from './store/authStore';
+
 function App() {
+  const checkToken = useAuthStore((state) => state.checkToken);
+
+  useEffect(() => {
+    checkToken();
+  }, [checkToken]);
+
   return (
     <Routes>
-      <Route path="/" element={<AppLayout />}>
-        <Route index element={<ChatWindow />} />
-        <Route path="documents" element={<DocumentManager />} />
-        <Route path="search" element={<SearchWindow />} />
+      <Route path="/login" element={<Login />} />
+      <Route path="/register" element={<Register />} />
+      <Route element={<ProtectedRoute />}>
+        <Route path="/" element={<AppLayout />}>
+          <Route index element={<ChatWindow />} />
+          <Route path="documents" element={<DocumentManager />} />
+          <Route path="search" element={<SearchWindow />} />
+        </Route>
       </Route>
     </Routes>
   );

@@ -16,6 +16,10 @@ class Settings(BaseSettings):
     APP_NAME: str = "Enterprise AI Knowledge Assistant"
     APP_VERSION: str = "0.1.0"
     DEBUG: bool = True
+    # ── Auth ─────────────────────────────────────────────────────────────────
+    SECRET_KEY: str = "supersecretkey-change-in-production"
+    ALGORITHM: str = "HS256"
+    ACCESS_TOKEN_EXPIRE_MINUTES: int = 60 * 24 * 7 # 7 days
 
     # ── Google Gemini ────────────────────────────────────────────────────────
     GOOGLE_API_KEY: str = ""  # Required for LLM calls; set in .env
