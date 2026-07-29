@@ -16,7 +16,7 @@ def get_embeddings_model() -> GoogleGenerativeAIEmbeddings:
     """Returns the configured embedding model."""
     return GoogleGenerativeAIEmbeddings(
         model=settings.EMBEDDING_MODEL,
-        google_api_key=settings.GOOGLE_API_KEY
+        google_api_key=settings.GOOGLE_API_KEY # type: ignore
     )
 
 def embed_chunks(chunks: list[dict[str, Any]]) -> list[dict[str, Any]]:

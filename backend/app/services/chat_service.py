@@ -4,13 +4,14 @@ import asyncio
 from fastapi import HTTPException
 from langchain_core.messages import HumanMessage
 from typing import AsyncGenerator
+from langchain_core.runnables import RunnableConfig
 
 from app.schemas.chat import ChatRequest
 from app.services.agent.graph import get_compiled_graph
 from app.services.agent.memory import get_checkpointer
 
 async def stream_chat(req: ChatRequest) -> AsyncGenerator[str, None]:
-    config = {"configurable": {"thread_id": req.conversation_id or str(uuid.uuid4())}}
+    config: RunnableConfig = {"configurable": {"thread_id": req.conversation_id or str(uuid.uuid4())}}
 
     # IDOR Check: Ensure conversation belongs to the requested workspace
     if req.conversation_id:

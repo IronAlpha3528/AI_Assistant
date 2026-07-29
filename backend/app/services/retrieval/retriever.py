@@ -18,8 +18,10 @@ class Retriever:
                 n_results=n_results
             )
 
-            d = results.get("documents", [[]])[0] if results.get("documents") else []
-            md = results.get("metadatas", [[]])[0] if results.get("metadatas") else []
+            _docs = results.get("documents")
+            _mds = results.get("metadatas")
+            d = _docs[0] if _docs else []
+            md = _mds[0] if _mds else []
 
             return {
                 "documents": d,

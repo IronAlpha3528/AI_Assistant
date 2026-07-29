@@ -82,7 +82,7 @@ async def router_node(state: AgentState) -> dict:
         llm = get_llm(streaming=False).with_structured_output(RouteDecision)
         result = await llm.ainvoke(_ROUTE_PROMPT.format(question=query))
 
-        route = result.route
+        route = result.get("route", "docs") if isinstance(result, dict) else getattr(result, "route", "docs")
         
         # Downgrade web -> docs when web search is disabled
         if route == "web" and not use_web:

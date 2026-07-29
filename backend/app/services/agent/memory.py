@@ -40,7 +40,7 @@ async def setup_memory() -> None:
     # Wait for the pool to be ready
     await _pool.open()
     
-    _checkpointer = AsyncPostgresSaver(_pool)
+    _checkpointer = AsyncPostgresSaver(_pool) # type: ignore
     
     # Create the checkpointer tables (checkpoints, checkpoint_writes, etc.) if they don't exist
     logger.info("Setting up LangGraph checkpointer tables...")

@@ -82,8 +82,10 @@ class HybridRetriever:
     def _vector_search(self, query: str, k: int) -> list[dict]:
         try:
             results = self._collection.query(query_texts=[query], n_results=k)
-            docs = results.get("documents", [[]])[0] if results.get("documents") else []
-            mds = results.get("metadatas", [[]])[0] if results.get("metadatas") else []
+            _docs = results.get("documents")
+            _mds = results.get("metadatas")
+            docs = _docs[0] if _docs else []
+            mds = _mds[0] if _mds else []
             return [{"content": d, "metadata": m} for d, m in zip(docs, mds)]
         except Exception as e:
             logger.error(f"Vector search failed: {e}")

@@ -93,8 +93,8 @@ def load_pptx(file_path: str) -> list[dict[str, Any]]:
         for i, slide in enumerate(prs.slides):
             texts = []
             for shape in slide.shapes:
-                if hasattr(shape, "text") and shape.text.strip():
-                    texts.append(shape.text.strip())
+                if hasattr(shape, "text") and getattr(shape, "text").strip():
+                    texts.append(getattr(shape, "text").strip())
             text = _clean("\n".join(texts))
             if text:
                 pages.append({"text": text, "page": i + 1, "source": Path(file_path).name})
@@ -126,8 +126,12 @@ def load_excel(file_path: str) -> list[dict[str, Any]]:
         xl = pd.ExcelFile(file_path)
         pages = []
         for i, sheet_name in enumerate(xl.sheet_names):
-            df = xl.parse(sheet_name, dtype=str).fillna("")
-            text = f"Sheet: {sheet_name}\n" + df.to_string(index=False)
+            df: Any = xl.parse(sheet_name, dtype=str)
+            if hasattr(df, "fillna"):
+                df = df.fillna("")
+                text = f"Sheet: {sheet_name}\n" + df.to_string(index=False)
+            else:
+                text = f"Sheet: {sheet_name}\n"
             pages.append({"text": _clean(text), "page": i + 1, "source": Path(file_path).name})
         return pages if pages else [{"text": "", "page": 1, "source": Path(file_path).name}]
     except Exception as e:

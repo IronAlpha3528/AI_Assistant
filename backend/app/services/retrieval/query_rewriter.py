@@ -35,7 +35,7 @@ async def rewrite_query(query: str, n: int = 3) -> list[str]:
         chain = _REWRITE_PROMPT | llm
         result = await chain.ainvoke({"question": query, "n": n})
 
-        parsed = result.variants
+        parsed = result.get("variants", []) if isinstance(result, dict) else getattr(result, "variants", [])
         if isinstance(parsed, list) and parsed and all(isinstance(v, str) for v in parsed):
             logger.info(f"Query rewritten into {len(parsed)} variants")
             return parsed

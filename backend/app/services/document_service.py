@@ -1,6 +1,7 @@
 import os
 import uuid
 import aiofiles
+from typing import Sequence
 from fastapi import HTTPException, status, UploadFile, BackgroundTasks
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -94,7 +95,7 @@ async def ingest_url(
     
     return doc
 
-async def list_documents(workspace_id: str, db: AsyncSession) -> tuple[list[Document], int]:
+async def list_documents(workspace_id: str, db: AsyncSession) -> tuple[Sequence[Document], int]:
     await get_workspace_or_404(workspace_id, db)
     
     result = await db.execute(

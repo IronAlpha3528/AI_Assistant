@@ -49,7 +49,7 @@ async def authenticate_user(username_or_email: str, password: str, db: AsyncSess
         result = await db.execute(stmt)
         user = result.scalar_one_or_none()
 
-    if not user or not verify_password(password, user.hashed_password):
+    if not user or not verify_password(password, str(user.hashed_password)):
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="Incorrect username or password",

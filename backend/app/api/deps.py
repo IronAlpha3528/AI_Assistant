@@ -27,8 +27,8 @@ async def get_current_user(
         payload = jwt.decode(
             token, settings.SECRET_KEY, algorithms=[settings.ALGORITHM]
         )
-        user_id: str = payload.get("sub")
-        if user_id is None:
+        user_id = str(payload.get("sub") or "")
+        if not user_id:
             raise credentials_exception
     except JWTError:
         raise credentials_exception
@@ -45,7 +45,7 @@ async def get_current_user(
 async def get_current_active_admin(
     current_user: Annotated[User, Depends(get_current_user)]
 ) -> User:
-    if current_user.role != UserRole.admin:
+    if current_user.role != UserRole.admin: # type: ignore
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN, detail="Not enough permissions"
         )
