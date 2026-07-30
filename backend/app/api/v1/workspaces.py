@@ -11,8 +11,7 @@ router = APIRouter(prefix="/workspaces", tags=["Workspaces"])
 @router.post("/", response_model=WorkspaceResponse, status_code=status.HTTP_201_CREATED)
 async def create_workspace(
     payload: WorkspaceCreate,
-    db: AsyncSession = Depends(get_db),
-    admin=Depends(get_current_active_admin)
+    db: AsyncSession = Depends(get_db)
 ):
     return await workspace_service.create_workspace(payload, db)
 
@@ -28,15 +27,13 @@ async def get_workspace(workspace_id: str, db: AsyncSession = Depends(get_db)):
 async def update_workspace(
     workspace_id: str,
     payload: WorkspaceUpdate,
-    db: AsyncSession = Depends(get_db),
-    admin=Depends(get_current_active_admin)
+    db: AsyncSession = Depends(get_db)
 ):
     return await workspace_service.update_workspace(workspace_id, payload, db)
 
 @router.delete("/{workspace_id}", status_code=status.HTTP_204_NO_CONTENT)
 async def delete_workspace(
     workspace_id: str, 
-    db: AsyncSession = Depends(get_db),
-    admin=Depends(get_current_active_admin)
+    db: AsyncSession = Depends(get_db)
 ):
     await workspace_service.delete_workspace(workspace_id, db)

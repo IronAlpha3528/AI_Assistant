@@ -1,6 +1,7 @@
 import json
 import uuid
 import asyncio
+import logging
 from fastapi import HTTPException
 from langchain_core.messages import HumanMessage
 from typing import AsyncGenerator
@@ -10,8 +11,11 @@ from app.schemas.chat import ChatRequest
 from app.services.agent.graph import get_compiled_graph
 from app.services.agent.memory import get_checkpointer
 
+logger = logging.getLogger(__name__)
+
 async def stream_chat(req: ChatRequest) -> AsyncGenerator[str, None]:
-    config: RunnableConfig = {"configurable": {"thread_id": req.conversation_id or str(uuid.uuid4())}}
+    thread_id = req.conversation_id or str(uuid.uuid4())
+    config: RunnableConfig = {"configurable": {"thread_id": thread_id}}
 
     # IDOR Check: Ensure conversation belongs to the requested workspace
     if req.conversation_id:
@@ -32,6 +36,10 @@ async def stream_chat(req: ChatRequest) -> AsyncGenerator[str, None]:
 
     try:
         agent_graph = get_compiled_graph()
+        
+        # Send conversation_id so frontend can maintain the thread
+        meta_payload = {"type": "metadata", "conversation_id": thread_id}
+        yield f"data: {json.dumps(meta_payload)}\n\n"
         
         # Use astream_events to catch token-by-token streaming
         async for event in agent_graph.astream_events(initial_state, config=config, version="v2"):
@@ -58,3 +66,8 @@ async def stream_chat(req: ChatRequest) -> AsyncGenerator[str, None]:
     except asyncio.CancelledError:
         # Handle client disconnect cleanly and avoid leaking background tasks
         raise
+    except Exception as e:
+        logger.exception("Stream error occurred")
+        payload = {"type": "chunk", "content": "\\n\\n[Server Error]: An unexpected error occurred while generating the response."}
+        yield f"data: {json.dumps(payload)}\\n\\n"
+        yield "data: [DONE]\\n\\n"

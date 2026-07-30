@@ -3,16 +3,14 @@ from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse
 from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy.exc import SQLAlchemyError
+from slowapi import Limiter, _rate_limit_exceeded_handler
+from slowapi.util import get_remote_address
+from slowapi.errors import RateLimitExceeded
 
 from app.core.config import get_settings
 from app.core.lifespan import lifespan
-from app.api.v1.health import router as health_router
-from app.api.v1.workspaces import router as workspaces_router
-from app.api.v1.documents import router as documents_router
-from app.api.v1.chat import router as chat_router
-from app.api.v1.search import router as search_router
-from app.api.v1.auth import router as auth_router
-from app.api.v1.admin import router as admin_router
+from app.core.limiter import limiter
+
 
 settings = get_settings()
 
@@ -22,6 +20,9 @@ app = FastAPI(
     description="Enterprise AI Knowledge Assistant — RAG-powered document chat with web search",
     lifespan=lifespan,
 )
+
+app.state.limiter = limiter
+app.add_exception_handler(RateLimitExceeded, _rate_limit_exceeded_handler)
 
 logger = logging.getLogger(__name__)
 
@@ -44,16 +45,8 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-# ── Routers ───────────────────────────────────────────────────────────────────
 API_PREFIX = "/api/v1"
 
-from app.api.deps import get_current_user
-from fastapi import Depends
+from app.api.v1.api import api_router
 
-app.include_router(health_router, prefix=API_PREFIX)
-app.include_router(auth_router, prefix=API_PREFIX)
-app.include_router(admin_router, prefix=API_PREFIX)
-app.include_router(workspaces_router, prefix=API_PREFIX, dependencies=[Depends(get_current_user)])
-app.include_router(documents_router, prefix=API_PREFIX, dependencies=[Depends(get_current_user)])
-app.include_router(chat_router, prefix=API_PREFIX, dependencies=[Depends(get_current_user)])
-app.include_router(search_router, prefix=API_PREFIX, dependencies=[Depends(get_current_user)])
+app.include_router(api_router, prefix=API_PREFIX)

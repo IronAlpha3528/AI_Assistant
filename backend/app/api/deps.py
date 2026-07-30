@@ -1,3 +1,4 @@
+import uuid
 from typing import Annotated
 from fastapi import Depends, HTTPException, status
 from fastapi.security import OAuth2PasswordBearer
@@ -24,13 +25,12 @@ async def get_current_user(
         headers={"WWW-Authenticate": "Bearer"},
     )
     try:
-        payload = jwt.decode(
-            token, settings.SECRET_KEY, algorithms=[settings.ALGORITHM]
-        )
-        user_id = str(payload.get("sub") or "")
-        if not user_id:
+        from app.core.security import decode_access_token
+        raw_id = decode_access_token(token)
+        if not raw_id:
             raise credentials_exception
-    except JWTError:
+        user_id = uuid.UUID(raw_id)
+    except ValueError:
         raise credentials_exception
 
     stmt = select(User).where(User.id == user_id)

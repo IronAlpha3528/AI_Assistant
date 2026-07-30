@@ -27,7 +27,7 @@ async def upload_document(
     file_type = original_filename.split(".")[-1].lower() if "." in original_filename else "txt"
     
     MAX_FILE_SIZE = 50 * 1024 * 1024
-    if getattr(file, "size", 0) > MAX_FILE_SIZE:
+    if getattr(file, "size", 0) and getattr(file, "size", 0) > MAX_FILE_SIZE:
         raise HTTPException(status_code=status.HTTP_413_REQUEST_ENTITY_TOO_LARGE, detail="File too large (max 50MB)")
     
     unique_filename = f"{uuid.uuid4()}_{original_filename}"
@@ -35,8 +35,17 @@ async def upload_document(
     
     try:
         async with aiofiles.open(file_path, "wb") as buffer:
+            bytes_written = 0
             while content := await file.read(1024 * 1024):
+                bytes_written += len(content)
+                if bytes_written > MAX_FILE_SIZE:
+                    # Clean up the partial file
+                    buffer.close()
+                    await asyncio.to_thread(os.remove, file_path)
+                    raise HTTPException(status_code=status.HTTP_413_REQUEST_ENTITY_TOO_LARGE, detail="File too large (max 50MB)")
                 await buffer.write(content)
+    except HTTPException:
+        raise
     except Exception as e:
         raise HTTPException(status_code=500, detail=f"Failed to save file: {e}")
         
@@ -124,8 +133,8 @@ async def delete_document(workspace_id: str, document_id: str, db: AsyncSession)
     await delete_document_from_index(doc.id, workspace_id, doc.chroma_ids)
     
     # Remove file from disk
-    if doc.file_path and os.path.exists(doc.file_path):
+    if doc.file_path and await asyncio.to_thread(os.path.exists, doc.file_path):
         try:
-            os.remove(doc.file_path)
+            await asyncio.to_thread(os.remove, doc.file_path)
         except OSError:
             pass # Ignore if already deleted

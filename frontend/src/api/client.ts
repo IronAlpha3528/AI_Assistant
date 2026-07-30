@@ -74,7 +74,7 @@ export const authApi = {
 export const workspacesApi = {
   list: async (): Promise<Workspace[]> => {
     const res = await apiClient.get('/workspaces/');
-    return res.data.workspaces;
+    return res.data;
   },
   create: async (name: string, description?: string): Promise<Workspace> => {
     const res = await apiClient.post('/workspaces/', { name, description });

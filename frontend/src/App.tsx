@@ -13,10 +13,20 @@ import { useAuthStore } from './store/authStore';
 
 function App() {
   const checkToken = useAuthStore((state) => state.checkToken);
+  const logout = useAuthStore((state) => state.logout);
 
   useEffect(() => {
     checkToken();
-  }, [checkToken]);
+
+    const handleUnauthorized = () => {
+      logout();
+    };
+    window.addEventListener('unauthorized', handleUnauthorized);
+    
+    return () => {
+      window.removeEventListener('unauthorized', handleUnauthorized);
+    };
+  }, [checkToken, logout]);
 
   return (
     <Routes>

@@ -14,10 +14,14 @@ def get_llm(model: str | None = None, streaming: bool = True) -> BaseChatModel:
     return ChatGoogleGenerativeAI(
         model=target_model,
         streaming=streaming,
+        api_key=settings.GOOGLE_API_KEY,
     )
 
 def get_embeddings() -> Embeddings:
     """
     Returns a configured embeddings instance.
     """
-    return GoogleGenerativeAIEmbeddings(model="models/text-embedding-004")
+    return GoogleGenerativeAIEmbeddings(
+        model=settings.EMBEDDING_MODEL,
+        api_key=settings.GOOGLE_API_KEY,
+    )

@@ -11,6 +11,7 @@ export interface Message {
 
 interface ChatState {
   activeWorkspace: Workspace | null;
+  conversationId: string | null;
   workspaces: Workspace[];
   messages: Message[];
   isLoading: boolean;
@@ -21,6 +22,7 @@ interface ChatState {
   // Actions
   fetchWorkspaces: () => Promise<void>;
   setActiveWorkspace: (workspace: Workspace | null) => void;
+  setConversationId: (id: string | null) => void;
   setUseWebSearch: (use: boolean) => void;
   toggleSidebar: () => void;
   addMessage: (message: Message) => void;
@@ -32,6 +34,7 @@ interface ChatState {
 
 export const useChatStore = create<ChatState>((set, get) => ({
   activeWorkspace: null,
+  conversationId: null,
   workspaces: [],
   messages: [],
   isLoading: false,
@@ -57,7 +60,11 @@ export const useChatStore = create<ChatState>((set, get) => ({
   },
 
   setActiveWorkspace: (workspace) => {
-    set({ activeWorkspace: workspace, messages: [] });
+    set({ activeWorkspace: workspace, messages: [], conversationId: null });
+  },
+
+  setConversationId: (id) => {
+    set({ conversationId: id });
   },
 
   setUseWebSearch: (use) => {
@@ -100,6 +107,7 @@ export const useChatStore = create<ChatState>((set, get) => ({
       set({ 
         workspaces: [...currentWorkspaces, workspace],
         activeWorkspace: workspace,
+        conversationId: null,
         messages: []
       });
     } catch (error) {

@@ -32,3 +32,14 @@ def verify_password(plain_password: str, hashed_password: str) -> bool:
 
 def get_password_hash(password: str) -> str:
     return pwd_context.hash(password)
+
+
+def decode_access_token(token: str) -> str:
+    try:
+        payload = jwt.decode(
+            token, settings.SECRET_KEY, algorithms=[settings.ALGORITHM]
+        )
+        raw_id = str(payload.get("sub") or "")
+        return raw_id
+    except (jwt.JWTError, ValueError):
+        return ""
